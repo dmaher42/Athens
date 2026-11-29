@@ -1,0 +1,65 @@
+{
+  "prefix": "var AthensPottersGround=(()=>{var __defProp=Object.defineProperty;var __getOwnPropDesc=Object.getOwnPropertyDescriptor;var __getOwnPropNames=Object.getOwnPropertyNames;var __hasOwnProp=Object.prototype.hasOwnProperty;var __export=(target,all)=>{for(var name in all)__defProp(target,name,{get:all[name],enumerable:!0})},__copyProps=(to,from,except,desc)=>{if(from&&typeof from==\"object\"||typeof from==\"function\")for(let key of __getOwnPropNames(from))!__hasOwnProp.call(to,key)&&key!==except&&__defProp(to,key,{get:()=>from[key],enumerable:!(desc=__getOwnPropDesc(from,key))||desc.enumerable});return to};var __toCommonJS=mod=>__copyProps(__defProp({},\"__esModule\",{value:!0}),mod);var PottersGround_exports={};__export(PottersGround_exports,{extent:()=>extent,floor:()=>floor,grade:()=>grade,levelSite:()=>levelSite,xCuts:()=>xCuts,zCuts:()=>zCuts});var floor=9.2;var roadJoin={x:-190,z:36.25,y:8.31},terraceSouth=56,extent={west:-242,east:-173,south:29,north:108},xCuts=[extent.west,-236,-197.5,-193,-187,-182.5,-179,extent.east],zCuts=[36.25,44,terraceSouth,99,104,105,106,107,extent.north];function smooth(start,end,value){let t=Math.max(0,Math.min(1,(value-start)/(end-start)));return t*t*(3-2*t)}function branchHeight(z){let t=smooth(roadJoin.z,terraceSouth,z);return roadJoin.y+(9.25-roadJoin.y)*t}function grade(x,z,original,previousGrade){let influence=smooth(extent.west,-236,x)*(1-smooth(-179,extent.east,x))*smooth(44,terraceSouth,z)*(1-smooth(99,extent.north,z)),y=original+(9.17-original)*influence,distance=Math.abs(x-roadJoin.x),shoulder=1-smooth(3,7.5,distance);return z<terraceSouth&&(y+=(branchHeight(z)-(9.25-9.17)-y)*shoulder),z<roadJoin.z&&(y+=(previousGrade(x,z,original)-y)*(1-smooth(33,roadJoin.z,z))),y}function levelSite(site){let levelPoint=point=>({...point,y:9.25}),levelPath=path=>({...path,points:path.points.map(levelPoint)}),branch=levelPath(site.branch),count=Math.ceil(terraceSouth-roadJoin.z);branch.points=[...site.branch.points.filter(point=>point.z<roadJoin.z),...Array.from({length:count+1},(_,index)=>{let z=roadJoin.z+(terraceSouth-roadJoin.z)*index/count;return{x:roadJoin.x,z,y:branchHeight(z)}}),...branch.points.filter(point=>point.z>terraceSouth)];let doorway=stair=>({...stair,bottom:levelPoint(stair.bottom),top:{...stair.top,y:9.25+stair.top.y-(site.workCourt.floor+.05)}});return{...site,anchor:{...site.anchor,y:9.2},standingY:9.25,home:{...site.home,floor:9.2},showroom:{...site.showroom,floor:9.2},workCourt:{...site.workCourt,floor:9.2},firingYard:{...site.firingYard,floor:9.2},forecourt:{...site.forecourt,top:9.2},publicStairs:doorway(site.publicStairs),publicRamp:doorway(site.publicRamp),publicSteps:doorway(site.publicSteps),privateSteps:{...site.privateSteps,bottom:levelPoint(site.privateSteps.bottom),top:{...site.privateSteps.top,y:9.2+.07}},publicEntryBridge:{...site.publicEntryBridge,from:levelPoint(site.publicEntryBridge.from),to:levelPoint(site.publicEntryBridge.to)},publicApproach:levelPath(site.publicApproach),serviceApproach:levelPath(site.serviceApproach),visitorApproach:levelPath(site.visitorApproach),branch}}return __toCommonJS(PottersGround_exports);})();\n\n",
+  "patches": [
+    {
+      "offset": 126254,
+      "before": "var site=SITE_default.site,planting=",
+      "after": "var site=AthensPottersGround.levelSite(SITE_default.site),planting="
+    },
+    {
+      "offset": 126482,
+      "before": "extent={west:-242,east:-173,south:29,north:104}",
+      "after": "extent=AthensPottersGround.extent"
+    },
+    {
+      "offset": 130884,
+      "before": "var xLines=[...new Set([...Array.from",
+      "after": "var xLines=[...new Set([...AthensPottersGround.xCuts,...Array.from"
+    },
+    {
+      "offset": 131109,
+      "before": "zLines=[...new Set([...Array.from({length:75}",
+      "after": "zLines=[...new Set([...AthensPottersGround.zCuts,...Array.from({length:75}"
+    },
+    {
+      "offset": 132462,
+      "before": "Math.fround(grade(x,z,point[1]))",
+      "after": "Math.fround(AthensPottersGround.grade(x,z,point[1],grade))"
+    },
+    {
+      "offset": 7413495,
+      "before": "westGround=AthensPotteryWest.fitGround(f,d,g,X,m,PP);",
+      "after": "westGround=AthensPotteryWest.fitGround(f,d,g,X,PP(f,X.indices),PP);"
+    },
+    {
+      "offset": 5526955,
+      "before": "fe=t.y-vi.anchor.y,Ee=vi.home.floor+fe,ve=vi.showroom.floor+fe,xe=vi.workCourt.floor+fe,De=vi.firingYard.floor+fe",
+      "after": "fe=t.y-AthensPotteryWest.site.anchor.y,Ee=AthensPotteryWest.site.home.floor+fe,ve=AthensPotteryWest.site.showroom.floor+fe,xe=AthensPotteryWest.site.workCourt.floor+fe,De=AthensPotteryWest.site.firingYard.floor+fe"
+    },
+    {
+      "offset": 5545732,
+      "before": "x:AthensPotteryWest.site.anchor.x,y:yT.floor,z:yT.z",
+      "after": "x:AthensPotteryWest.site.anchor.x,y:AthensPotteryWest.site.anchor.y,z:yT.z"
+    },
+    {
+      "offset": 5546772,
+      "before": ",g=m.getVerticesData(\"position\"),_=m.getVerticesData(\"normal\");for(let L=0;L<g.length;L+=3)g[L]>0&&(g[L+1]-=.38);rt.ComputeNormals(g,m.getIndices(),_),m.setVerticesData(\"position\",g),m.setVerticesData(\"normal\",_),m.refreshBoundingInfo(),c.push(m);",
+      "after": ";c.push(m);"
+    },
+    {
+      "offset": 5304118,
+      "before": "for(let[n,o]of jot.entries()){let l=e.filter",
+      "after": "for(let[n,display]of jot.entries()){let o={...display,top:display.top+AthensPotteryWest.site.showroom.floor-vi.showroom.floor};let l=e.filter"
+    },
+    {
+      "offset": 5367553,
+      "before": "function*ZSe(i,e,t,r){let s=",
+      "after": "function*ZSe(i,e,t,r){const showroomLift=AthensPotteryWest.site.showroom.floor-vi.showroom.floor,workingLift=AthensPotteryWest.site.workCourt.floor-vi.workCourt.floor;let s="
+    },
+    {
+      "offset": 5370549,
+      "before": "y(P,t,-178.62,7.72,64.7);let D=St.CreatePlane(\"Hand-painted amphora maker emblem\",{width:.92,height:.96,sideOrientation:Te.DOUBLESIDE},i);y(D,O,-178.558,7.72,64.7),D.rotation.y=Math.PI/2,I(\"Maker board projecting cedar arm\",new V(-179.36,8.54,64.7),new V(-178.42,8.54,64.7),.045,t),I(\"Maker board diagonal bracket\",new V(-179.34,8.12,64.7),new V(-178.64,8.52,64.7),.029,h);for(let H of[64.36,65.04])I(\"Bronze board hanging strap\",new V(-178.62,8.49,H),new V(-178.62,8.18,H),.012,h);let N=[{x:-194.05,y:6.25,z:61.1,r:.3,h:.47},{x:-198.65,y:6.25,z:80.6,r:.35,h:.5},{x:-183.6,y:6.25,z:96.4,r:.31,h:.46}];for(let[H,K]of N.entries()){for(let Q=0;Q<15;Q++){Q%4===0&&(yield);let J=Q/14,Z=K.y+.035+J*K.h,te=K.r*(.69+.31*J),q=Array.from({length:33},(W,Y)=>{let ee=Y/32*Math.PI*2;return new V(K.x+Math.cos(ee)*te,Z+.005*Math.sin(ee*16+Q),K.z+Math.sin(ee)*te)});y(St.CreateTube(\"Woven basket horizontal reed\",{path:q,radius:.012,tessellation:4},i),u,0,0,0)}for(let Q=0;Q<22;Q++){Q%6===0&&(yield);let J=Q/22*Math.PI*2;I(\"Basket upright binding\",new V(K.x+Math.cos(J)*K.r*.69,K.y+.028,K.z+Math.sin(J)*K.r*.69),new V(K.x+Math.cos(J)*K.r,K.y+K.h,K.z+Math.sin(J)*K.r),.01,u)}if(y(St.CreateCylinder(\"Basket woven bottom\",{diameter:K.r*1.37,height:.035,tessellation:22},i),u,K.x,K.y+.02,K.z),H===0)for(let Q=0;Q<6;Q++){let J=y(St.CreateSphere(\"Prepared clay lump\",{diameter:.16,segments:6},i),r,K.x+Math.sin(Q*2.4)*.16,K.y+.15+Q%2*.1,K.z+Math.cos(Q*2.4)*.16);J.scaling.y=.68}if(H===2)for(let Q=0;Q<7;Q++)I(\"Kindling prepared in carrying basket\",new V(K.x+(Q%3-.8)*.11,K.y+.09,K.z-.1+Q%2*.12),new V(K.x+(Q%3-.8)*.11+.08,K.y+.63+Q%3*.06,K.z-.04+Q%2*.12),.019,t)}for(let H of[70.5,79.6]){yield,y(St.CreateBox(\"Oil lamp wall stone shelf\",{width:.39,height:.075,depth:.43},i),t,-190.54,7.63,H);let K=St.CreateLathe(\"Bronze oil lamp bowl\",{shape:[new V(.045,0,0),new V(.13,.03,0),new V(.14,.07,0),new V(.1,.09,0)],tessellation:22,sideOrientation:Te.DOUBLESIDE},i);y(K,h,-190.49,7.67,H),y(St.CreateCylinder(\"Lamp dark oil well\",{height:.008,diameter:.19,tessellation:20},i),p,-190.49,7.75,H),I(\"Bronze lamp handle\",new V(-190.49,7.72,H+.09),new V(-190.49,7.82,H+.17),.013,h)}let X=[...[60.7,64.7,68.7,72.7,76.7,80.7,83.4].map(H=>({x:-179.35,y:5.154,z:H,w:.85,d:.85})),...[63.3,66.5].map(H=>({x:-183.6,y:5.154,z:H,w:1.35,d:.8})),...[65.5,68.9].map(H=>({x:-188.4,y:5.154,z:H,w:1.1,d:.7})),...[60.8,65.8,70.8,75.8,80.8].map(H=>({x:-197.65,y:6.254,z:H,w:.72,d:.72}))];for(let H of X){yield;let K=St.CreateGround(\"Soft footing contact\",{width:H.w,height:H.d},i);y(K,b,H.x,H.y,H.z)}",
+      "after": "y(P,t,-178.62,7.72+showroomLift,64.7);let D=St.CreatePlane(\"Hand-painted amphora maker emblem\",{width:.92,height:.96,sideOrientation:Te.DOUBLESIDE},i);y(D,O,-178.558,7.72+showroomLift,64.7),D.rotation.y=Math.PI/2,I(\"Maker board projecting cedar arm\",new V(-179.36,8.54+showroomLift,64.7),new V(-178.42,8.54+showroomLift,64.7),.045,t),I(\"Maker board diagonal bracket\",new V(-179.34,8.12+showroomLift,64.7),new V(-178.64,8.52+showroomLift,64.7),.029,h);for(let H of[64.36,65.04])I(\"Bronze board hanging strap\",new V(-178.62,8.49+showroomLift,H),new V(-178.62,8.18+showroomLift,H),.012,h);let N=[{x:-194.05,y:6.25+workingLift,z:61.1,r:.3,h:.47},{x:-198.65,y:6.25+workingLift,z:80.6,r:.35,h:.5},{x:-183.6,y:6.25+workingLift,z:96.4,r:.31,h:.46}];for(let[H,K]of N.entries()){for(let Q=0;Q<15;Q++){Q%4===0&&(yield);let J=Q/14,Z=K.y+.035+J*K.h,te=K.r*(.69+.31*J),q=Array.from({length:33},(W,Y)=>{let ee=Y/32*Math.PI*2;return new V(K.x+Math.cos(ee)*te,Z+.005*Math.sin(ee*16+Q),K.z+Math.sin(ee)*te)});y(St.CreateTube(\"Woven basket horizontal reed\",{path:q,radius:.012,tessellation:4},i),u,0,0,0)}for(let Q=0;Q<22;Q++){Q%6===0&&(yield);let J=Q/22*Math.PI*2;I(\"Basket upright binding\",new V(K.x+Math.cos(J)*K.r*.69,K.y+.028,K.z+Math.sin(J)*K.r*.69),new V(K.x+Math.cos(J)*K.r,K.y+K.h,K.z+Math.sin(J)*K.r),.01,u)}if(y(St.CreateCylinder(\"Basket woven bottom\",{diameter:K.r*1.37,height:.035,tessellation:22},i),u,K.x,K.y+.02,K.z),H===0)for(let Q=0;Q<6;Q++){let J=y(St.CreateSphere(\"Prepared clay lump\",{diameter:.16,segments:6},i),r,K.x+Math.sin(Q*2.4)*.16,K.y+.15+Q%2*.1,K.z+Math.cos(Q*2.4)*.16);J.scaling.y=.68}if(H===2)for(let Q=0;Q<7;Q++)I(\"Kindling prepared in carrying basket\",new V(K.x+(Q%3-.8)*.11,K.y+.09,K.z-.1+Q%2*.12),new V(K.x+(Q%3-.8)*.11+.08,K.y+.63+Q%3*.06,K.z-.04+Q%2*.12),.019,t)}for(let H of[70.5,79.6]){yield,y(St.CreateBox(\"Oil lamp wall stone shelf\",{width:.39,height:.075,depth:.43},i),t,-190.54,7.63+showroomLift,H);let K=St.CreateLathe(\"Bronze oil lamp bowl\",{shape:[new V(.045,0,0),new V(.13,.03,0),new V(.14,.07,0),new V(.1,.09,0)],tessellation:22,sideOrientation:Te.DOUBLESIDE},i);y(K,h,-190.49,7.67+showroomLift,H),y(St.CreateCylinder(\"Lamp dark oil well\",{height:.008,diameter:.19,tessellation:20},i),p,-190.49,7.75+showroomLift,H),I(\"Bronze lamp handle\",new V(-190.49,7.72+showroomLift,H+.09),new V(-190.49,7.82+showroomLift,H+.17),.013,h)}let X=[...[60.7,64.7,68.7,72.7,76.7,80.7,83.4].map(H=>({x:-179.35,y:5.154+showroomLift,z:H,w:.85,d:.85})),...[63.3,66.5].map(H=>({x:-183.6,y:5.154+showroomLift,z:H,w:1.35,d:.8})),...[65.5,68.9].map(H=>({x:-188.4,y:5.154+showroomLift,z:H,w:1.1,d:.7})),...[60.8,65.8,70.8,75.8,80.8].map(H=>({x:-197.65,y:6.254+workingLift,z:H,w:.72,d:.72}))];for(let H of X){yield;let K=St.CreateGround(\"Soft footing contact\",{width:H.w,height:H.d},i);y(K,b,H.x,H.y,H.z)}"
+    }
+  ]
+}

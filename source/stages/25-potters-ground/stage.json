@@ -1,0 +1,15 @@
+{
+  "name": "potters-ground",
+  "directory": "source/stages/25-potters-ground",
+  "parent": "f0f663a64708",
+  "parentSHA256": "4a2d46ccf26524fa66c075cd675b6fba75343406ef810dfbe5b3d41db355aac1",
+  "outputSHA256": "9bf721944866f8a24e0f766650376262366dd5bb59eafa9c4c5f3aa7994c9094",
+  "entry": "assets/babylon-athens-potters-ground-9bf721944866.js",
+  "compile": [
+    {
+      "entry": "PottersGround.mjs",
+      "globalName": "AthensPottersGround"
+    }
+  ],
+  "method": "guarded-native-patches"
+}

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
+import { readFileSync } from 'node:fs';
+import {read,gameDirectory,usePottersGround} from './scripts/build-entry.mjs';
 
-const lock = JSON.parse(fs.readFileSync(new URL('./release-lock.json', import.meta.url), 'utf8'));
-const pins = lock.releases.filter(pin => pin.role === 'active');
+const lock = read('release-lock.json');
+const releases = usePottersGround ? read(gameDirectory+'/BUILD-VERIFICATION.json').pins : lock.releases;
+const pins = releases.filter(pin => pin.role === 'active');
 const [athens, sparta] = pins;
 const base = new URL(process.argv[2] ?? '');
 assert((base.protocol === 'https:' || (base.protocol === 'http:' && ['127.0.0.1','localhost'].includes(base.hostname))) && !base.username && !base.password && base.href === base.origin + '/',
@@ -47,8 +49,8 @@ for (const pin of pins) {
   assert.equal(status.apps[pin.app].manifestSHA256, pin.manifest);
   await matching(pinned(pin, pin.entry), pin, pin.sha256);
 }
-const manifestBytes=fs.readFileSync(new URL('./provenance/athens-release.json',import.meta.url));
-assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),athens.manifest);
+const manifestBytes=readFileSync(new URL('./provenance/athens-release.json',import.meta.url));
+assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),lock.athens.manifest);
 const lut=JSON.parse(manifestBytes.toString('utf8')).files.find(row=>row.path==='textures/grading/mediterranean-luminous-32.png');
 assert(lut,'Approved colour texture is required in the signed manifest');
 await matching(starter + lut.path, athens, lut.sha256,

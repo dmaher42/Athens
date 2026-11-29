@@ -33,6 +33,17 @@ In a second shell, run `node smoke.mjs http://127.0.0.1:3000/`, then one brief b
 
 The build writes only the new checkout's ignored `game/` and `dist/`. It uses the unchanged managed city selector and appearance gate **inside that new output**. It never accesses, installs into or serves the laptop's port 5189. A second build deliberately refuses to overwrite `game/`; retain or move that generated directory before rebuilding.
 
+### Local potters' workshop candidate
+
+After fetching the verified inputs, build and start the candidate with:
+
+```sh
+ATHENS_POTTERS_GROUND=1 npm run build
+ATHENS_POTTERS_GROUND=1 npm start
+```
+
+This uses a separate local game directory under `verification/potters-ground/`. With the server running, verify the release with `ATHENS_POTTERS_GROUND=1 npm run verify:served -- http://127.0.0.1:3000/`. The Agora route is `/athens-game-starter/index.html?place=agora`. The existing Acropolis archive error described above can still stop a cloud browser from loading the game.
+
 ## Private inputs and unfinished work
 
 The repository is public. The earlier audit did not establish complete redistribution rights for every model and audio input. Required assets therefore reside in the **unpublished authenticated draft release** `migration/athens-f0f663a64708` in this same repository. Do not publish that draft or mirror its payload publicly until those rights are resolved. A public branch does not make draft-release attachments public.

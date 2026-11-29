@@ -8,9 +8,18 @@ import * as esbuild from 'esbuild';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const sha=b=>createHash('sha256').update(b).digest('hex');
 export const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
-export async function buildEntry({write=true}={}) {
+export const pottersGroundStage='source/stages/25-potters-ground/stage.json';
+export const usePottersGround=process.env.ATHENS_POTTERS_GROUND==='1';
+export const gameDirectory=usePottersGround ? 'verification/potters-ground/game' : 'game';
+export async function buildEntry({write=true,pottersGround=usePottersGround}={}) {
   assert.equal(esbuild.version,'0.27.4');
   const lock=read('release-lock.json'),chain=read('source/build-chain.json');
+  const candidate=pottersGround ? read(pottersGroundStage) : null;
+  if(candidate) {
+    assert.equal(candidate.parent,lock.athens.id);
+    assert.equal(candidate.parentSHA256,lock.athens.sha256);
+    chain.push(candidate);
+  }
   let code=fs.readFileSync(path.join(root,'source/native-foundation.mjs'),'utf8');
   assert.equal(sha(code),lock.foundation.sha256);
   const stages=[];
@@ -59,10 +68,11 @@ export async function buildEntry({write=true}={}) {
       stages.push({name:stage.name,release:stage.release,sha256:sha(code),compiledHelpers:stage.compile.length,patches:patches.length});
       console.log(stage.name+': '+stage.outputSHA256);
     }
-    assert.equal(sha(code),lock.athens.sha256);
+    assert.equal(sha(code),candidate?.outputSHA256??lock.athens.sha256);
     if(write) {
-      const out=path.join(root,'dist',lock.athens.entry);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,code);
-      fs.writeFileSync(path.join(root,'dist/ENTRY-VERIFICATION.json'),JSON.stringify({passed:true,foundation:lock.foundation,stages,entrySHA256:sha(code),wholeWorldSourceBuild:false},null,2)+'\n');
+      const out=path.join(root,'dist',candidate?.entry??lock.athens.entry);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,code);
+      const report=candidate ? 'POTTERS-GROUND-ENTRY-VERIFICATION.json' : 'ENTRY-VERIFICATION.json';
+      fs.writeFileSync(path.join(root,'dist',report),JSON.stringify({passed:true,foundation:lock.foundation,stages,entrySHA256:sha(code),wholeWorldSourceBuild:false},null,2)+'\n');
     }
     return code;
   } finally {esbuild.stop();}
