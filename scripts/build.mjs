@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import {root,read,sha,buildEntry,gameDirectory,pottersGroundStage,usePottersGround} from './build-entry.mjs';
+import {root,read,sha,buildEntry,gameDirectory,candidateStage} from './build-entry.mjs';
 
 await import('./verify-source.mjs');
 const lock=read('release-lock.json');
@@ -28,8 +28,8 @@ for(const captured of lock.releases) {
   let pin=captured;
   let raw=checked(path.join(root,'provenance',pin.app+'-release.json'),pin.manifest);
   const changedFiles=new Map();
-  if(usePottersGround && pin.app==='athens') {
-    const stage=read(pottersGroundStage);
+  if(candidateStage && pin.app==='athens') {
+    const stage=read(candidateStage);
     const candidate=registry.validateManifest(JSON.parse(raw),pin.app,pin.id);
     const index=candidate.files.find(row=>row.path===candidate.entry);
     const html=checked(path.join(payload,'blobs',index.sha256),index.sha256).toString('utf8');
@@ -68,6 +68,6 @@ for(const captured of lock.releases) {
   pins.push(pin);
 }
 const result={passed:true,athens:pins[0].id,athensEntrySHA256:sha(output),sparta:lock.sparta.id,managedCitySelection:true,installedWindowsGameModified:false};
-if(usePottersGround)write(path.join(home,'BUILD-VERIFICATION.json'),JSON.stringify({...result,pins},null,2)+'\n');
+if(candidateStage)write(path.join(home,'BUILD-VERIFICATION.json'),JSON.stringify({...result,pins},null,2)+'\n');
 else fs.writeFileSync(path.join(root,'dist/BUILD-VERIFICATION.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result));

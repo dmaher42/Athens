@@ -10,11 +10,15 @@ export const sha=b=>createHash('sha256').update(b).digest('hex');
 export const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 export const pottersGroundStage='source/stages/25-potters-ground/stage.json';
 export const usePottersGround=process.env.ATHENS_POTTERS_GROUND==='1';
-export const gameDirectory=usePottersGround ? 'verification/potters-ground/game' : 'game';
-export async function buildEntry({write=true,pottersGround=usePottersGround}={}) {
+export const useAcademyPalaestra=process.env.ATHENS_ACADEMY_PALAESTRA==='1';
+const academyPalaestraStage='source/stages/25-academy-palaestra/stage.json';
+assert(!(useAcademyPalaestra && usePottersGround),'Choose one Athens candidate');
+export const candidateStage=useAcademyPalaestra ? academyPalaestraStage : usePottersGround ? pottersGroundStage : null;
+export const gameDirectory=candidateStage ? 'verification/'+read(candidateStage).name+'/game' : 'game';
+export async function buildEntry({write=true,stagePath=candidateStage}={}) {
   assert.equal(esbuild.version,'0.27.4');
   const lock=read('release-lock.json'),chain=read('source/build-chain.json');
-  const candidate=pottersGround ? read(pottersGroundStage) : null;
+  const candidate=stagePath ? read(stagePath) : null;
   if(candidate) {
     assert.equal(candidate.parent,lock.athens.id);
     assert.equal(candidate.parentSHA256,lock.athens.sha256);
@@ -71,7 +75,7 @@ export async function buildEntry({write=true,pottersGround=usePottersGround}={})
     assert.equal(sha(code),candidate?.outputSHA256??lock.athens.sha256);
     if(write) {
       const out=path.join(root,'dist',candidate?.entry??lock.athens.entry);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,code);
-      const report=candidate ? 'POTTERS-GROUND-ENTRY-VERIFICATION.json' : 'ENTRY-VERIFICATION.json';
+      const report=candidate ? candidate.name.toUpperCase()+'-ENTRY-VERIFICATION.json' : 'ENTRY-VERIFICATION.json';
       fs.writeFileSync(path.join(root,'dist',report),JSON.stringify({passed:true,foundation:lock.foundation,stages,entrySHA256:sha(code),wholeWorldSourceBuild:false},null,2)+'\n');
     }
     return code;

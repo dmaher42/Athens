@@ -44,6 +44,18 @@ ATHENS_POTTERS_GROUND=1 npm start
 
 This uses a separate local game directory under `verification/potters-ground/`. With the server running, verify the release with `ATHENS_POTTERS_GROUND=1 npm run verify:served -- http://127.0.0.1:3000/`. The Agora route is `/athens-game-starter/index.html?place=agora`. The existing Acropolis archive error described above can still stop a cloud browser from loading the game.
 
+### Local Academy palaestra candidate
+
+With the verified inputs available, build, serve and check the Academy candidate:
+
+```sh
+ATHENS_ACADEMY_PALAESTRA=1 npm run build
+ATHENS_ACADEMY_PALAESTRA=1 npm start
+ATHENS_ACADEMY_PALAESTRA=1 npm run verify:served -- http://127.0.0.1:3000/
+```
+
+Run the served check from a second shell while the server is running. The Academy candidate uses the captured Athens game and a separate local directory at `verification/academy-palaestra/`. The Academy sits on its existing approach at world coordinates `(-210, 216)`. Its 23-by-12-metre footprint contains a 7.2-metre-square earthen court, four covered walks, three studies, four gymnasium rooms and a teaching alcove opposite the entrance. The existing Acropolis archive error still blocks full cloud play.
+
 ## Private inputs and unfinished work
 
 The repository is public. The earlier audit did not establish complete redistribution rights for every model and audio input. Required assets therefore reside in the **unpublished authenticated draft release** `migration/athens-f0f663a64708` in this same repository. Do not publish that draft or mirror its payload publicly until those rights are resolved. A public branch does not make draft-release attachments public.
