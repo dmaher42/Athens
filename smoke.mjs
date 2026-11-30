@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import {read,gameDirectory,usePottersGround} from './scripts/build-entry.mjs';
+import {read,gameDirectory,candidateStage} from './scripts/build-entry.mjs';
 
 const lock = read('release-lock.json');
-const releases = usePottersGround ? read(gameDirectory+'/BUILD-VERIFICATION.json').pins : lock.releases;
+const releases = candidateStage ? read(gameDirectory+'/BUILD-VERIFICATION.json').pins : lock.releases;
 const pins = releases.filter(pin => pin.role === 'active');
 const [athens, sparta] = pins;
 const base = new URL(process.argv[2] ?? '');

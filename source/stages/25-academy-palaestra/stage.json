@@ -1,0 +1,15 @@
+{
+  "name": "academy-palaestra",
+  "directory": "source/stages/25-academy-palaestra",
+  "parent": "f0f663a64708",
+  "parentSHA256": "4a2d46ccf26524fa66c075cd675b6fba75343406ef810dfbe5b3d41db355aac1",
+  "outputSHA256": "b14b386fc6bc41645aaa3e557987a0f7a263afb1e34c8db5e748e9dea16d5dcc",
+  "entry": "assets/babylon-athens-academy-palaestra-b14b386fc6bc.js",
+  "compile": [
+    {
+      "entry": "AcademyPalaestra.mjs",
+      "globalName": "AthensAcademyPalaestra"
+    }
+  ],
+  "method": "guarded-native-patches"
+}
