@@ -45,14 +45,14 @@ export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundatio
       width, height - footing, depth, palette.plaster, true);
   }
 
-  const outerWall = 4.46;
+  const outerWall = 4.36;
   const exteriorThickness = .36;
   const southWall = -halfDepth + exteriorThickness / 2;
   const northWall = -southWall;
   wall('rear wall', 0, northWall, w, exteriorThickness, outerWall);
   for (const side of [-1, 1]) {
     wall('end wall', side * (halfWidth - exteriorThickness / 2), 0,
-      exteriorThickness, d - exteriorThickness * 2, outerWall);
+      exteriorThickness, d - exteriorThickness * 2, 4.52);
   }
 
   const entrance = 3.12;
@@ -76,6 +76,7 @@ export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundatio
 
   // The limestone course is low enough to walk over, with a level break on the entrance axis.
   const beamY = 3.16;
+  const beamDepth = .78;
   for (const side of [-1, 1]) {
     box('side stylobate', side * columnLine, .044, 0, .84, .088, columnLine * 2 + .84,
       palette.stone, true);
@@ -91,14 +92,15 @@ export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundatio
     for (const pz of [-1.91, 0, 1.91]) {
       builder.column(...point(side * columnLine, .088, pz), 2.69, .56, palette.whitePlaster);
     }
-    box('side timber architrave', side * columnLine, beamY, 0, .49, .25,
-      columnLine * 2 + .48, palette.timber);
+    box('side timber architrave', side * columnLine, beamY, 0, beamDepth, .24,
+      columnLine * 2 + beamDepth, palette.timber);
     box('end timber architrave', 0, beamY, side * columnLine,
-      columnLine * 2 - .49, .25, .49, palette.timber);
-    box('side red ochre band', side * (columnLine - .252), beamY + .035, 0,
-      .025, .09, columnLine * 2 - .50, palette.red);
-    box('end red ochre band', 0, beamY + .035, side * (columnLine - .252),
-      columnLine * 2 - .50, .09, .025, palette.red);
+      columnLine * 2 - beamDepth, .24, beamDepth, palette.timber);
+    const paintedFace = columnLine - beamDepth / 2 - .007;
+    box('side red ochre band', side * paintedFace, beamY + .033, 0,
+      .014, .086, paintedFace * 2, palette.red);
+    box('end red ochre band', 0, beamY + .033, side * paintedFace,
+      paintedFace * 2, .086, .014, palette.red);
   }
 
   // Four mitred roof planes fall from the outside walls towards the courtyard.
@@ -192,7 +194,7 @@ export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundatio
 
   // The north bay remains open to the covered walk and faces the court.
   for (const side of [-1, 1]) {
-    wall('exedra return', side * 2.83, 5.28, .25, .72, 4.20);
+    wall('exedra return', side * 2.83, 5.28, .25, .72, 3.86);
     builder.bench(...point(side * 1.38, 0, 5.23), 2.72);
   }
 

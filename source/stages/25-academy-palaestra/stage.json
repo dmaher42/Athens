@@ -3,8 +3,8 @@
   "directory": "source/stages/25-academy-palaestra",
   "parent": "f0f663a64708",
   "parentSHA256": "4a2d46ccf26524fa66c075cd675b6fba75343406ef810dfbe5b3d41db355aac1",
-  "outputSHA256": "938f35d1c6d3511a8010fd7a052ce0f8a77bacca20fec2ffca326d36acd522f3",
-  "entry": "assets/babylon-athens-academy-palaestra-938f35d1c6d3.js",
+  "outputSHA256": "b4acf41958d7a92c6de333f35bc21c8b27a6320427173aa1b939cbd5b8181132",
+  "entry": "assets/babylon-athens-academy-palaestra-b4acf41958d7.js",
   "compile": [
     {
       "entry": "AcademyPalaestra.mjs",
