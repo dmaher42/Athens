@@ -6,6 +6,62 @@ const studyCenters = [-3.85, 0, 3.85];
 const serviceCenters = [-4.25, -1.42, 1.42, 4.25];
 const roomLimit = 5.64;
 
+function drawIvoryLimewash(makeCanvasTexture) {
+  const size = 256;
+  const map = makeCanvasTexture('Academy hand-trowelled limewash', size);
+  const context = map.getContext();
+  const image = context.createImageData(size, size);
+  const smooth = t => t * t * (3 - 2 * t);
+  const sample = (x, y, repeat) => {
+    const key = Math.imul(x % repeat + 17, 0x45d9f3b) ^ Math.imul(y % repeat + 37, 0x119de1f3);
+    return (Math.imul(key ^ (key >>> 16), 0x45d9f3b) & 255) / 255;
+  };
+  const variation = (x, y, repeat) => {
+    const column = Math.floor(x * repeat / size), row = Math.floor(y * repeat / size);
+    const u = smooth(x * repeat / size - column), v = smooth(y * repeat / size - row);
+    const top = sample(column, row, repeat) * (1 - u) + sample(column + 1, row, repeat) * u;
+    const bottom = sample(column, row + 1, repeat) * (1 - u) + sample(column + 1, row + 1, repeat) * u;
+    return top * (1 - v) + bottom * v - .5;
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const mottling = 28 * variation(x, y, 5) + 16 * variation(x, y, 19) + 6 * variation(x, y, 53);
+      image.data.set([225 + mottling, 215 + mottling, 197 + mottling, 255], (y * size + x) * 4);
+    }
+  }
+  context.putImageData(image, 0, 0);
+  map.update();
+  return map;
+}
+
+export function makeFinishes(material, texture, makeCanvasTexture) {
+  const plaster = material('ivory', [.96, .92, .86], undefined, .95);
+  plaster.albedoTexture ??= drawIvoryLimewash(makeCanvasTexture);
+  plaster.bumpTexture ??= texture('painted-stoa/poikile-v2/white-plaster-normal-dx-1k.jpg');
+  plaster.bumpTexture.level = .24;
+  plaster.invertNormalMapY = true;
+
+  return {
+    plaster,
+    earth: material('packed-earth', [1.40, 1.48, 1.62], 'sand/albedo.jpg', .98),
+    sand: material('loose-sand', [1.53, 1.56, 1.65], 'sand/albedo.jpg', .98),
+    stone: material('buff-limestone', [.96, .89, .77], 'stone_rough.jpg', .94),
+    paving: material('walkway-limestone', [.88, .83, .75], 'agora-b2/Agora_B2_BaseColor_1024.png', .94),
+    roof: material('terracotta', [.93, .88, .83], 'roof_tiles_terracotta.jpg'),
+    timber: material('weathered-timber', [.48, .34, .22], 'wood_weathered.jpg'),
+    darkTimber: material('dark-timber', [.25, .17, .105], 'wood_weathered.jpg'),
+    red: material('red-ochre', [.41, .108, .065]),
+    clay: material('fired-clay', [.56, .30, .17]),
+  };
+}
+
+// Colour the foot of each shaft where dust gathers on the plaster.
+export function limewashVertexColor(part, y, floorY) {
+  if (part !== 'fluted Doric shaft') return [1, 1, 1, 1];
+  const dust = Math.max(0, 1 - (y - floorY - .088) / .66);
+  return [1 - .07 * dust, 1 - .13 * dust, 1 - .22 * dust, 1];
+}
+
 // In building coordinates the approach is on the negative-z side.
 export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundation, fitApproach) {
   const { x, z, w, d } = footprint;
@@ -87,10 +143,10 @@ export function makeAcademy(builder, footprint, heightAt, fitFloor, fitFoundatio
     }
 
     for (const px of [-columnLine, -1.91, 1.91, columnLine]) {
-      builder.column(...point(px, .088, side * columnLine), 2.69, .56, palette.whitePlaster);
+      builder.column(...point(px, .088, side * columnLine), 2.69, .56, palette.plaster);
     }
     for (const pz of [-1.91, 0, 1.91]) {
-      builder.column(...point(side * columnLine, .088, pz), 2.69, .56, palette.whitePlaster);
+      builder.column(...point(side * columnLine, .088, pz), 2.69, .56, palette.plaster);
     }
     box('side timber architrave', side * columnLine, beamY, 0, beamDepth, .24,
       columnLine * 2 + beamDepth, palette.timber);
